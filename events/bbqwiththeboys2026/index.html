@@ -762,7 +762,7 @@ document.querySelectorAll('.stepper').forEach(s => s.addEventListener('click', e
 }));
 function statusVal() { return document.querySelector('input[name=status]:checked').value; }
 document.querySelectorAll('input[name=status]').forEach(r => r.onchange = () => { $('attending').hidden = statusVal() === 'no'; });
-$('addDish').onclick = () => { if ($('dishes').children.length < 6) dishRow(); };
+$('addDish').onclick = () => { if ($('dishes').children.length < 12) dishRow(); else toast('That’s the maximum of 12 items'); };
 
 function collect() {
   const status = statusVal();
