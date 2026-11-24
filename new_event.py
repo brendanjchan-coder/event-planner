@@ -25,7 +25,7 @@ def build(cfg_path):
     p = (p.replace('__NAME_HTML__', name_html).replace('__NAME__', html.escape(name))
            .replace('__EMOJI__', emoji).replace('__EYEBROW__', html.escape(eyebrow))
            .replace('__API_URL__', cfg.get('api_url', '')).replace('__INVITE__', html.escape(invite, quote=False))
-           .replace('__EXTRA_CSS__', extra_css))
+           .replace('__EXTRA_CSS__', extra_css).replace('__EVENT__', js(event)))
     if label == 'name':
         for a, b in [('Your family', 'Your name'), ('Choose your family…', 'Choose your name…'),
                      ('Please choose your family from the list.', 'Please choose your name from the list.'),
