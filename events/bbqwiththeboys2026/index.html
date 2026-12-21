@@ -119,6 +119,10 @@
 
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); background: var(--blue-deep); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; transition: transform .3s; z-index: 10; max-width: calc(100% - 32px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
+  .postponed { background: #fef3c7; border: 2px solid #f59e0b; color: #78350f; border-radius: 16px; padding: 14px 16px; margin: 16px auto 0; max-width: 520px; text-align: center; }
+  .postponed b { display: block; font: 800 20px/1.2 Fraunces, Georgia, serif; color: #78350f; margin-bottom: 4px; }
+  .postponed p { margin: 0; font-size: 14px; }
+  .event-item.was b s { color: var(--muted); font-weight: 600; }
   .banner { background: var(--maybe-soft); color: var(--maybe); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px; text-align: center; }
   .loading { text-align: center; color: var(--muted); padding: 20px; }
 
@@ -183,6 +187,10 @@
   <header class="hero">
     <div class="eyebrow">BBQ · Pot luck</div>
     <h1>BBQ with the Boys</h1>
+    <div class="postponed" id="postponedNotice" role="status">
+      <b>⚠️ Postponed: new date pending</b>
+      <p>This BBQ is no longer on Monday 28 December. The new date will be confirmed soon and shown here.</p>
+    </div>
     <div id="previewBanner"></div>
   </header>
 
@@ -472,8 +480,16 @@ function countsBy(excludeMine) {
 function ideal(total) { const t = Math.max(total, 7); return Object.fromEntries(CATS.map(c => [c.key, +(c.w * t).toFixed(1)])); }
 
 // ---- Render ----
+// The BBQ moved off Mon 28 Dec. While the saved date is still that old one, show "new date pending".
+// Once a new date is saved in the host dashboard, the notice goes away by itself.
+const isPostponed = () => !EVENT.date || /\b28(th)?\s*dec/i.test(String(EVENT.date));
 function renderMeta() {
-  $('eventGrid').innerHTML = [['📅', 'When', EVENT.date], ['🕐', 'Time', EVENT.time], ['📍', 'Where', EVENT.where]]
+  const postponed = isPostponed();
+  $('postponedNotice').hidden = !postponed;
+  const when = postponed
+    ? `<div class="event-item was"><span class="ic">📅</span><div><small>When</small><b>New date to be confirmed</b><div style="font-size:13px;color:var(--muted)">Was <s>Monday 28 December</s> (postponed)</div></div></div>`
+    : '';
+  $('eventGrid').innerHTML = when + [['📅', 'When', postponed ? '' : EVENT.date], ['🕐', 'Time', postponed ? '' : EVENT.time], ['📍', 'Where', EVENT.where]]
     .filter(x => x[2]).map(([ic, k, v]) => `<div class="event-item"><span class="ic">${ic}</span><div><small>${k}</small><b>${esc(v)}</b></div></div>`).join('');
   if (!LIVE) $('previewBanner').innerHTML = '<div class="banner">Preview mode · sample data, nothing is saved</div>';
 }
