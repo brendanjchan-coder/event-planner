@@ -119,6 +119,9 @@
 
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); background: var(--blue-deep); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; transition: transform .3s; z-index: 10; max-width: calc(100% - 32px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
+  .on-notice { background: var(--good-soft); border: 2px solid var(--good); color: var(--good); border-radius: 16px; padding: 14px 16px; margin: 16px auto 0; max-width: 520px; text-align: center; }
+  .on-notice b { display: block; font: 800 22px/1.2 Fraunces, Georgia, serif; margin-bottom: 4px; }
+  .on-notice p { margin: 0; font-size: 14px; color: var(--ink); }
   .banner { background: var(--maybe-soft); color: var(--maybe); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px; text-align: center; }
   .loading { text-align: center; color: var(--muted); padding: 20px; }
 
@@ -183,6 +186,10 @@
   <header class="hero">
     <div class="eyebrow">BBQ · Pot luck</div>
     <h1>BBQ with the Boys</h1>
+    <div class="on-notice" id="onNotice" role="status">
+      <b>✅ We're on!</b>
+      <p id="onNoticeText">The BBQ is confirmed for Sunday 3 January 2027, 12pm to 4pm. Please RSVP, or update your RSVP if you already sent one.</p>
+    </div>
     <div id="previewBanner"></div>
   </header>
 
@@ -371,7 +378,7 @@
 
 <script>
 // Event details come from the server (editable in the host dashboard); these are just fallbacks.
-let EVENT = {"date": "Sunday 3 January 2027", "time": "From 12pm", "where": "54 Mundakal Avenue Kirrawee"};
+let EVENT = {"date": "Sunday 3 January 2027", "time": "12pm to 4pm", "where": "54 Mundakal Avenue Kirrawee"};
 
 const CATS = [
   { key: 'mains',    label: 'Mains & BBQ',   emoji: '🍖', w: 0.24, color: '#1e3a8a' },
@@ -475,8 +482,15 @@ function ideal(total) { const t = Math.max(total, 7); return Object.fromEntries(
 // The BBQ moved from Mon 28 Dec. The server may still hold the old date, so show the new one in its place.
 // Any other date saved in the host dashboard is shown as is.
 const NEW_DATE = 'Sunday 3 January 2027';
-const currentEvent = ev => /\b28(th)?\s*dec/i.test(String(ev.date)) ? { ...ev, date: NEW_DATE } : ev;
+const NEW_TIME = '12pm to 4pm';
+const currentEvent = ev => {
+  const e = { ...ev };
+  if (!e.date || /\b28(th)?\s*dec/i.test(String(e.date))) e.date = NEW_DATE;
+  if (!e.time || /^\s*from\s*12\s*pm\s*$/i.test(String(e.time))) e.time = NEW_TIME;
+  return e;
+};
 function renderMeta() {
+  $('onNoticeText').textContent = `The BBQ is confirmed for ${EVENT.date}${EVENT.time ? ', ' + EVENT.time : ''}. Please RSVP, or update your RSVP if you already sent one.`;
   $('eventGrid').innerHTML = [['📅', 'When', EVENT.date], ['🕐', 'Time', EVENT.time], ['📍', 'Where', EVENT.where]]
     .filter(x => x[2]).map(([ic, k, v]) => `<div class="event-item"><span class="ic">${ic}</span><div><small>${k}</small><b>${esc(v)}</b></div></div>`).join('');
   if (!LIVE) $('previewBanner').innerHTML = '<div class="banner">Preview mode · sample data, nothing is saved</div>';
@@ -994,7 +1008,7 @@ $('saveEvent').onclick = async () => {
     FAMILIES = b.families || [];
     renderMeta(); renderAll();
   } catch (err) {
-    $('stats').innerHTML = '<div class="empty">Couldn’t load RSVPs — try refreshing.</div>';
+    $('stats').innerHTML = '<div class="empty">Couldn’t load RSVPs — try refreshing.<br><small>' + esc(errMsg(err, '')) + '</small></div>';
   }
   if (MODE === 'admin') {
     try {
