@@ -1008,7 +1008,8 @@ $('saveEvent').onclick = async () => {
     FAMILIES = b.families || [];
     renderMeta(); renderAll();
   } catch (err) {
-    $('stats').innerHTML = '<div class="empty">Couldn’t load RSVPs — try refreshing.<br><small>' + esc(errMsg(err, '')) + '</small></div>';
+    console.error('RSVP load failed:', errMsg(err, err));
+    $('stats').innerHTML = '<div class="empty">Couldn’t load RSVPs — try refreshing.</div>';
   }
   if (MODE === 'admin') {
     try {
