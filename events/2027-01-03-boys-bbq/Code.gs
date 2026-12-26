@@ -16,11 +16,11 @@ const ADMINS = ["brendanjchan@gmail.com"];
 // Invited families: the RSVP dropdown shows exactly these.
 const FAMILIES = [
   "Marko Zivkovic",
-  "Adam Chen",
+  "Adam Chan",
+  "Brendan Chan",
   "Andrew Vuckavic",
   "Andrew Widera",
   "Christopher Rapinette",
-  "Dylan",
   "Graham Micallef",
   "Jose Duarte",
   "Louie Desousa",
