@@ -1,0 +1,14 @@
+name: Event health check
+on:
+  schedule:
+    - cron: '17 20 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 planner.py check
+      - run: python3 health.py

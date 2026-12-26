@@ -119,6 +119,9 @@
 
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%) translateY(120px); background: var(--blue-deep); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; transition: transform .3s; z-index: 10; max-width: calc(100% - 32px); }
   .toast.show { transform: translateX(-50%) translateY(0); }
+  .on-notice { background: var(--good-soft); border: 2px solid var(--good); color: var(--good); border-radius: 16px; padding: 14px 16px; margin: 16px auto 0; max-width: 520px; text-align: center; }
+  .on-notice b { display: block; font: 800 22px/1.2 Fraunces, Georgia, serif; margin-bottom: 4px; }
+  .on-notice p { margin: 0; font-size: 14px; color: var(--ink); }
   .banner { background: var(--maybe-soft); color: var(--maybe); padding: 8px 12px; border-radius: 10px; font-size: 13px; margin-top: 12px; text-align: center; }
   .loading { text-align: center; color: var(--muted); padding: 20px; }
 
@@ -183,6 +186,10 @@ __EXTRA_CSS__
   <header class="hero">
     <div class="eyebrow">__EYEBROW__</div>
     <h1>__NAME_HTML__</h1>
+    <div class="on-notice" role="status"__NOTICE_HIDDEN__>
+      <b>✅ We're on!</b>
+      <p id="onNoticeText"></p>
+    </div>
     <div id="previewBanner"></div>
   </header>
 
@@ -245,11 +252,11 @@ __EXTRA_CSS__
 
     <div class="admin-sec">
       <h3>Start fresh</h3>
-      <p class="sub" style="margin-bottom:8px">Deletes every RSVP so the page is empty for your guests. Event details are kept. This can't be undone.</p>
+      <p class="sub" style="margin-bottom:8px">Removes every RSVP from the page. Event details are kept, and a copy of each RSVP stays in the sheet's History tab.</p>
       <button type="button" class="del" id="clearAll" style="padding:10px 16px;font-size:14px">Clear all RSVPs</button>
     </div>
 
-    <a class="sheet-link" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1VOH38V3bfGGcVe1wXPTdLiQjTENWHzDqNoDNIWeFUww/edit" target="_blank" rel="noopener">Open the Google Sheet ↗</a>
+    <a class="sheet-link" id="sheetLink" href="https://docs.google.com/spreadsheets/d/__SHEET_ID__/edit" target="_blank" rel="noopener">Open the Google Sheet ↗</a>
     <p class="note">Hosts: sign in on this page once per device with the 6-digit code from your email.</p>
   </section>
 
@@ -473,6 +480,7 @@ function ideal(total) { const t = Math.max(total, 7); return Object.fromEntries(
 
 // ---- Render ----
 function renderMeta() {
+  $('onNoticeText').textContent = `__NAME_JS__ is confirmed for ${EVENT.date}${EVENT.time ? ', ' + EVENT.time : ''}. Please RSVP, or update your RSVP if you already sent one.`;
   $('eventGrid').innerHTML = [['📅', 'When', EVENT.date], ['🕐', 'Time', EVENT.time], ['📍', 'Where', EVENT.where]]
     .filter(x => x[2]).map(([ic, k, v]) => `<div class="event-item"><span class="ic">${ic}</span><div><small>${k}</small><b>${esc(v)}</b></div></div>`).join('');
   if (!LIVE) $('previewBanner').innerHTML = '<div class="banner">Preview mode · sample data, nothing is saved</div>';
@@ -762,7 +770,7 @@ document.querySelectorAll('.stepper').forEach(s => s.addEventListener('click', e
 }));
 function statusVal() { return document.querySelector('input[name=status]:checked').value; }
 document.querySelectorAll('input[name=status]').forEach(r => r.onchange = () => { $('attending').hidden = statusVal() === 'no'; });
-$('addDish').onclick = () => { if ($('dishes').children.length < 6) dishRow(); };
+$('addDish').onclick = () => { if ($('dishes').children.length < 12) dishRow(); else toast('That’s the maximum of 12 items'); };
 
 function collect() {
   const status = statusVal();
@@ -839,7 +847,7 @@ $('form').onsubmit = async e => {
 // ---- Hosts (host link only) ----
 // Host UI only appears after the server confirms a host session; every host action is re-checked on the server.
 let hostEmail = '', guestView = false, adminRows = [];
-let adminToken = store.get('sfg-host') || '';
+let adminToken = store.get('host-__SLUG__') || '';
 const hostOn = () => !!hostEmail && !guestView;
 
 function applyMode() {
@@ -858,7 +866,7 @@ $('tabAdmin').onclick = () => { guestView = false; applyMode(); window.scrollTo(
 $('tabGuest').onclick = () => { guestView = true; applyMode(); window.scrollTo({ top: 0 }); };
 $('signOut').onclick = async () => {
   try { await call('adminSignOut', adminToken); } catch (e) {}
-  adminToken = ''; store.set('sfg-host', null); hostEmail = ''; guestView = false; applyMode();
+  adminToken = ''; store.set('host-__SLUG__', null); hostEmail = ''; guestView = false; applyMode();
   toast('Signed out');
 };
 
@@ -881,7 +889,7 @@ $('verifyCode').onclick = async () => {
   $('verifyCode').disabled = true;
   try {
     const res = await call('adminVerify', loginEmail, code);
-    adminToken = res.token; store.set('sfg-host', adminToken);
+    adminToken = res.token; store.set('host-__SLUG__', adminToken);
     hostEmail = res.email; note('loginNote', ''); applyMode();
     toast('Signed in as host');
   } catch (err) { note('loginNote', errMsg(err, 'Couldn’t sign in — try again.'), 'err'); }
@@ -990,13 +998,14 @@ $('saveEvent').onclick = async () => {
     FAMILIES = b.families || [];
     renderMeta(); renderAll();
   } catch (err) {
+    console.error('RSVP load failed:', errMsg(err, err));
     $('stats').innerHTML = '<div class="empty">Couldn’t load RSVPs — try refreshing.</div>';
   }
   if (MODE === 'admin') {
     try {
       const who = await call('adminCheck', adminToken);
       hostEmail = who && who.email || '';
-      if (!hostEmail && adminToken) { adminToken = ''; store.set('sfg-host', null); }
+      if (!hostEmail && adminToken) { adminToken = ''; store.set('host-__SLUG__', null); }
     } catch (e) { hostEmail = ''; }
     applyMode();
   }

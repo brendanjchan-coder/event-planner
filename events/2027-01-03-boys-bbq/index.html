@@ -186,9 +186,9 @@
   <header class="hero">
     <div class="eyebrow">BBQ · Pot luck</div>
     <h1>BBQ with the Boys</h1>
-    <div class="on-notice" id="onNotice" role="status">
+    <div class="on-notice" role="status">
       <b>✅ We're on!</b>
-      <p id="onNoticeText">The BBQ is confirmed for Sunday 3 January 2027, 12pm to 4pm. Please RSVP, or update your RSVP if you already sent one.</p>
+      <p id="onNoticeText"></p>
     </div>
     <div id="previewBanner"></div>
   </header>
@@ -252,11 +252,11 @@
 
     <div class="admin-sec">
       <h3>Start fresh</h3>
-      <p class="sub" style="margin-bottom:8px">Deletes every RSVP so the page is empty for your guests. Event details are kept. This can't be undone.</p>
+      <p class="sub" style="margin-bottom:8px">Removes every RSVP from the page. Event details are kept, and a copy of each RSVP stays in the sheet's History tab.</p>
       <button type="button" class="del" id="clearAll" style="padding:10px 16px;font-size:14px">Clear all RSVPs</button>
     </div>
 
-    <a class="sheet-link" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1VOH38V3bfGGcVe1wXPTdLiQjTENWHzDqNoDNIWeFUww/edit" target="_blank" rel="noopener">Open the Google Sheet ↗</a>
+    <a class="sheet-link" id="sheetLink" href="https://docs.google.com/spreadsheets/d/10KfTZ4Ch4QTti-m3CY-Ah6ep0bYdjt_4EmaJKRNX6L8/edit" target="_blank" rel="noopener">Open the Google Sheet ↗</a>
     <p class="note">Hosts: sign in on this page once per device with the 6-digit code from your email.</p>
   </section>
 
@@ -479,18 +479,8 @@ function countsBy(excludeMine) {
 function ideal(total) { const t = Math.max(total, 7); return Object.fromEntries(CATS.map(c => [c.key, +(c.w * t).toFixed(1)])); }
 
 // ---- Render ----
-// The BBQ moved from Mon 28 Dec. The server may still hold the old date, so show the new one in its place.
-// Any other date saved in the host dashboard is shown as is.
-const NEW_DATE = 'Sunday 3 January 2027';
-const NEW_TIME = '12pm to 4pm';
-const currentEvent = ev => {
-  const e = { ...ev };
-  if (!e.date || /\b28(th)?\s*dec/i.test(String(e.date))) e.date = NEW_DATE;
-  if (!e.time || /^\s*from\s*12\s*pm\s*$/i.test(String(e.time))) e.time = NEW_TIME;
-  return e;
-};
 function renderMeta() {
-  $('onNoticeText').textContent = `The BBQ is confirmed for ${EVENT.date}${EVENT.time ? ', ' + EVENT.time : ''}. Please RSVP, or update your RSVP if you already sent one.`;
+  $('onNoticeText').textContent = `BBQ with the Boys is confirmed for ${EVENT.date}${EVENT.time ? ', ' + EVENT.time : ''}. Please RSVP, or update your RSVP if you already sent one.`;
   $('eventGrid').innerHTML = [['📅', 'When', EVENT.date], ['🕐', 'Time', EVENT.time], ['📍', 'Where', EVENT.where]]
     .filter(x => x[2]).map(([ic, k, v]) => `<div class="event-item"><span class="ic">${ic}</span><div><small>${k}</small><b>${esc(v)}</b></div></div>`).join('');
   if (!LIVE) $('previewBanner').innerHTML = '<div class="banner">Preview mode · sample data, nothing is saved</div>';
@@ -857,7 +847,7 @@ $('form').onsubmit = async e => {
 // ---- Hosts (host link only) ----
 // Host UI only appears after the server confirms a host session; every host action is re-checked on the server.
 let hostEmail = '', guestView = false, adminRows = [];
-let adminToken = store.get('sfg-host') || '';
+let adminToken = store.get('host-2027-01-03-boys-bbq') || '';
 const hostOn = () => !!hostEmail && !guestView;
 
 function applyMode() {
@@ -876,7 +866,7 @@ $('tabAdmin').onclick = () => { guestView = false; applyMode(); window.scrollTo(
 $('tabGuest').onclick = () => { guestView = true; applyMode(); window.scrollTo({ top: 0 }); };
 $('signOut').onclick = async () => {
   try { await call('adminSignOut', adminToken); } catch (e) {}
-  adminToken = ''; store.set('sfg-host', null); hostEmail = ''; guestView = false; applyMode();
+  adminToken = ''; store.set('host-2027-01-03-boys-bbq', null); hostEmail = ''; guestView = false; applyMode();
   toast('Signed out');
 };
 
@@ -899,7 +889,7 @@ $('verifyCode').onclick = async () => {
   $('verifyCode').disabled = true;
   try {
     const res = await call('adminVerify', loginEmail, code);
-    adminToken = res.token; store.set('sfg-host', adminToken);
+    adminToken = res.token; store.set('host-2027-01-03-boys-bbq', adminToken);
     hostEmail = res.email; note('loginNote', ''); applyMode();
     toast('Signed in as host');
   } catch (err) { note('loginNote', errMsg(err, 'Couldn’t sign in — try again.'), 'err'); }
@@ -1004,7 +994,7 @@ $('saveEvent').onclick = async () => {
   try {
     const b = await call('boot');
     all = b.all;
-    if (b.event) EVENT = currentEvent(b.event);
+    if (b.event) EVENT = b.event;
     FAMILIES = b.families || [];
     renderMeta(); renderAll();
   } catch (err) {
@@ -1015,7 +1005,7 @@ $('saveEvent').onclick = async () => {
     try {
       const who = await call('adminCheck', adminToken);
       hostEmail = who && who.email || '';
-      if (!hostEmail && adminToken) { adminToken = ''; store.set('sfg-host', null); }
+      if (!hostEmail && adminToken) { adminToken = ''; store.set('host-2027-01-03-boys-bbq', null); }
     } catch (e) { hostEmail = ''; }
     applyMode();
   }
