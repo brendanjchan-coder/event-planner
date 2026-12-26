@@ -12,6 +12,8 @@ RSVP and pot luck pages for any gathering (GitHub Pages + Google Apps Script + o
 Then create its sheet and web app (see skills/event-planner/SKILL.md), put `sheet_id` and `api_url`
 in config.json, run `python3 planner.py build` and `python3 planner.py check`, and push.
 
+The old `superfriendsgiving` repo only holds redirects, so earlier links keep working. Do not delete it.
+
 ## Rules that protect RSVPs
 1. One sheet per event. Never delete or recreate the sheet of a live event.
 2. A date change is a config edit plus a new version of the same deployment. Never a new sheet.
