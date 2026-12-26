@@ -26,7 +26,9 @@ const FAMILIES = [
   "Louie Desousa",
   "Ninos Isaac",
   "Steven Urosevski",
-  "Tony Desira"
+  "Tony Desira",
+  "Dylan Chan",
+  "David West"
 ];
 const DEFAULT_EVENT = {"date": "Sunday 3 January 2027", "time": "12pm to 4pm", "where": "54 Mundakal Avenue Kirrawee"};
 const HEADERS = [
