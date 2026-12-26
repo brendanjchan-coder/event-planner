@@ -324,7 +324,7 @@ function int_(v, lo, hi) {
 
 function clean_(d) {
   d = d || {};
-  const dishes = (Array.isArray(d.dishes) ? d.dishes : []).slice(0, 6)
+  const dishes = (Array.isArray(d.dishes) ? d.dishes : []).slice(0, 12)
     .map(x => ({
       name: str_(x && x.name, 60),
       cat: CATEGORIES.indexOf(x && x.cat) >= 0 ? x.cat : 'sides',
